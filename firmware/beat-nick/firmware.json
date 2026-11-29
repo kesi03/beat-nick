@@ -2,7 +2,7 @@
   "id": "beat-nick",
   "name": "Beat Nick",
   "version": "2.1.0",
-  "author": "Beat Nick",
+  "author": "Kester Simm",
   "description": "Sixteen toggle loop pads with finish-first or DAW beat/bar handoff, tempo following from per-pad BPM, and per-pad MIDI notes: play WAV/MP3/FLAC/AIFF/REX/RX2/ZIP loops, crop silence on the LOOP page or in the Editor, and mix with sixteen level/pan strips.",
   "license": "Apache-2.0"
 }

@@ -1,0 +1,11 @@
+{
+  "what": "A loop-only player for VIBE FM: sixteen pads toggle sixteen loop decks with gapless switching, DAW beat and bar sync, per-deck native BPM, a waveform crop editor, MIDI note learn and a sixteen-strip mixer.",
+  "author": "Kester Simm",
+  "kinds": [
+    "groove"
+  ],
+  "cheat": "https://github.com/kesi03/beat-nick/blob/main/beat-nick.cheat.html",
+  "image": "docs/card.png",
+  "color": "#29B6F6",
+  "sounds": "own: sixteen generated PCM loops built into the firmware; audio files found on host media are loaded at runtime and never bundled"
+}

@@ -26,6 +26,8 @@ Push-Location $sdk
 try {
   Write-Host "Building beat-nick..." -ForegroundColor Cyan
   sh tools/build.sh ../firmware/beat-nick
+  python3 scripts/package.py
+  if ($LASTEXITCODE -ne 0) { throw "licence packaging failed" }
   if ($LASTEXITCODE -ne 0) { throw "build.sh failed with exit code $LASTEXITCODE" }
 
   if ($Check) {
