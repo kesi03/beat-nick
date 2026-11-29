@@ -1,0 +1,4 @@
+#!/bin/sh
+# Git Bash on Windows often has a python3.exe Store stub that exits with an
+# error. This shim points the SDK build script at the real `python` on PATH.
+exec python "$@"

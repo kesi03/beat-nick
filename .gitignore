@@ -1,0 +1,6 @@
+# Generated render/wasmtest output (root, test/, sdk/, etc.)
+out*/
+
+# Python bytecode
+__pycache__/
+*.pyc

@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEAT-NICK · sixteen loop decks</title>
+<style>
+  :root {
+    --ink: #25180f;
+    --paper: #fff3d4;
+    --card: rgba(255, 246, 220, .82);
+    --edge: rgba(92, 55, 24, .28);
+    --amber: #e59a30;
+    --gold: #f4c86a;
+    --rust: #b66034;
+    --plum: #6d3b6b;
+    --teal: #2f7270;
+    --shadow: 0 14px 34px rgba(67, 39, 15, .20);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    color: var(--ink);
+    font: 15px/1.45 "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255, 210, 120, .55), transparent 32%),
+      radial-gradient(circle at 88% 12%, rgba(202, 96, 62, .35), transparent 34%),
+      linear-gradient(160deg, #f3d79b 0%, #dca85e 52%, #a95f3c 100%);
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .20;
+    background: repeating-linear-gradient(90deg, transparent 0 43px, rgba(75, 41, 17, .19) 44px 46px);
+  }
+  #app { position: relative; max-width: 1280px; margin: 0 auto; padding: 22px 18px 40px; }
+  header {
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 16px 22px; border: 1px solid var(--edge); border-radius: 22px;
+    background: rgba(255, 244, 214, .84); box-shadow: var(--shadow);
+  }
+  .mark {
+    width: 62px; height: 62px; border-radius: 18px; flex: 0 0 auto;
+    background: linear-gradient(145deg, var(--gold), var(--rust));
+    border: 2px solid #5d351c; box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 5px 0 #6a3a1f;
+    display: grid; place-items: center; font-weight: 900; font-size: 25px; color: #fff6dc;
+    text-shadow: 0 2px 3px #5a2e17;
+  }
+  h1 { margin: 0; font-size: clamp(27px, 4vw, 43px); letter-spacing: .055em; line-height: 1; }
+  h1 span { color: var(--rust); }
+  .sub { margin: 6px 0 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; opacity: .72; }
+  .top-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button, select, input[type=text], input[type=number] {
+    font: inherit; color: var(--ink); border: 1px solid #7c4b28; border-radius: 9px;
+    background: linear-gradient(#fff7df, #e9c88c); padding: 7px 11px;
+    box-shadow: inset 0 1px 0 #fff, 0 2px 0 rgba(83, 45, 20, .35); cursor: pointer;
+  }
+  button:hover, select:hover { filter: brightness(1.05); }
+  button:active { transform: translateY(1px); box-shadow: inset 0 1px 3px rgba(83,45,20,.35); }
+  button.hot { background: linear-gradient(#ffd38a, #cf783f); color: #30190c; }
+  button.dark { background: linear-gradient(#4e3030, #2c1d22); color: #ffe5b0; border-color: #1e1215; }
+  button.on { background: linear-gradient(#ffe9a8, #e4a53e); box-shadow: inset 0 0 0 2px #fff2c7, 0 0 14px rgba(232,157,52,.75); }
+  .pill {
+    padding: 6px 11px; border-radius: 999px; background: rgba(76, 44, 19, .12);
+    border: 1px solid var(--edge); font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+  }
+  .pill.live { background: rgba(47, 114, 112, .2); }
+  .panel {
+    border: 1px solid var(--edge); border-radius: 20px; padding: 16px 17px 18px;
+    background: var(--card); box-shadow: var(--shadow); position: relative; overflow: hidden;
+    margin-top: 16px;
+  }
+  .panel::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
+    background: linear-gradient(90deg, var(--amber), var(--rust), var(--plum)); opacity: .75;
+  }
+  .panel h2 { margin: 0 0 3px; font-size: 19px; letter-spacing: .12em; text-transform: uppercase; }
+  .panel h2 b { color: var(--rust); font-size: 14px; margin-right: 7px; }
+  .hint { margin: 0 0 13px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .66; }
+  .row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin: 9px 0; }
+  .row > label { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; min-width: 58px; opacity: .75; }
+  input[type=text] { flex: 1 1 220px; min-width: 120px; cursor: text; }
+  input[type=file] { display: none; }
+  .decks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+  .deck {
+    border: 1px dashed #9a6639; border-radius: 15px; padding: 10px;
+    background: rgba(255,255,255,.36); display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  }
+  .deck.playing { border-style: solid; border-color: var(--teal); background: rgba(47,114,112,.14); }
+  .deck.queued { border-style: solid; border-color: var(--plum); }
+  .deck.selected { box-shadow: inset 0 0 0 2px rgba(232,157,52,.55); }
+  .pad {
+    min-height: 74px; width: 100%; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 3px; text-align: center; border-radius: 13px; font-weight: bold;
+    background: linear-gradient(160deg, #fff8e4, #e7c48a); touch-action: none; user-select: none;
+  }
+  .pad kbd {
+    font: 700 10px/1 ui-monospace, monospace; opacity: .6; border: 1px solid rgba(90,52,25,.35);
+    padding: 2px 4px; border-radius: 4px;
+  }
+  .pad.held { background: linear-gradient(160deg, #ffe08d, #cf7f3e); transform: translateY(2px); }
+  .pad.queued { background: linear-gradient(160deg, #f0dcf3, #b98abf); }
+  .deck .name { font-size: 13px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .deck .meta { font-size: 11px; opacity: .65; min-height: 15px; }
+  .noterow { display: flex; align-items: center; gap: 5px; }
+  .noterow span { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; opacity: .62; }
+  .noterow input[type=number] { width: 56px; padding: 3px 5px; font-size: 11px; cursor: text; }
+  .deck .btns { margin-top: auto; display: flex; gap: 6px; }
+  .deck .btns button { padding: 5px 8px; font-size: 11px; }
+  .strips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .strip {
+    border: 1px solid rgba(92,55,24,.23); border-radius: 15px; padding: 12px;
+    background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,236,196,.35));
+  }
+  .strip .title { font-weight: bold; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .strip label { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; margin-top: 6px; }
+  .strip input[type=range] { width: 100%; accent-color: var(--rust); }
+  .strip .btns { display: flex; gap: 5px; margin-top: 8px; }
+  .strip .btns button { padding: 4px 7px; font-size: 11px; flex: 1 1 0; }
+  .lvlbar { height: 7px; border-radius: 4px; background: rgba(71,42,21,.16); overflow: hidden; margin-top: 7px; }
+  .lvlbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--gold)); }
+  .masters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .meter { height: 10px; width: 160px; border-radius: 5px; background: rgba(71,42,21,.17); overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 2%; background: linear-gradient(90deg, var(--teal), var(--gold), var(--rust)); transition: width .08s linear; }
+  .wave-wrap {
+    position: relative; border: 1px solid var(--edge); border-radius: 14px;
+    background: rgba(255, 250, 233, .62); overflow: hidden;
+  }
+  #wave { display: block; width: 100%; height: 168px; touch-action: none; cursor: crosshair; }
+  .wave-msg {
+    position: absolute; left: 10px; top: 8px; pointer-events: none;
+    font-size: 11px; letter-spacing: .1em; text-transform: uppercase; opacity: .68;
+  }
+  .crop-readout { font-size: 12px; letter-spacing: .06em; margin: 9px 0 0; }
+  .crop-readout span { margin-right: 14px; font-weight: bold; }
+  .sync-readout { font-size: 12px; letter-spacing: .05em; margin: 10px 0 0; }
+  .sync-readout span { margin-right: 16px; font-weight: bold; }
+  footer {
+    margin-top: 14px; padding: 11px 15px; border-radius: 14px; background: rgba(56,34,19,.13);
+    border: 1px solid var(--edge); font-size: 12px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+  }
+  #progress { flex: 1 1 140px; height: 7px; border-radius: 4px; background: rgba(50,29,14,.18); overflow: hidden; }
+  #progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--rust)); transition: width .12s linear; }
+  #status, #loader { font-weight: bold; letter-spacing: .04em; }
+  @media (max-width: 900px) {
+    .decks, .strips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .top-actions { margin-left: 0; }
+  }
+  @media (max-width: 520px) {
+    .decks, .strips { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="mark">BN</div>
+    <div>
+      <h1>BEAT<span>-</span>NICK</h1>
+      <p class="sub">sixteen loop decks · press to toggle · no synth voices</p>
+    </div>
+    <div class="top-actions">
+      <span id="live" class="pill">booting</span>
+      <button id="mpk-map">MPK MINI PLAY</button>
+      <button id="panic" class="dark">PANIC</button>
+      <button id="save" class="hot">SAVE</button>
+      <button id="rescan">RESCAN MEDIA</button>
+    </div>
+  </header>
+
+  <section class="panel">
+    <h2><b>01</b> Sixteen loop pads</h2>
+    <p class="hint">press a pad to toggle it · a new pad takes over from frame zero · press it again to fade out · only one loop plays</p>
+    <div class="decks" id="decks"></div>
+  </section>
+
+  <section class="panel">
+    <h2><b>02</b> Load loops</h2>
+    <p class="hint">wav · mp3 · flac · aif/aiff · rex · rx2/rex2 · zip with manifest</p>
+    <div class="row">
+      <label>Target pad</label><select id="target"></select>
+      <button id="pick-loop" class="hot">LOAD FILE</button>
+      <button id="pick-zip">LOAD ZIP</button>
+      <input id="loop-file" type="file" accept=".wav,.mp3,.flac,.aif,.aiff,.rex,.rx2,.rex2,audio/*">
+      <input id="zip-file" type="file" accept=".zip,application/zip">
+    </div>
+    <div class="row">
+      <label>Host path</label><input id="media-path" type="text" placeholder="usb-1/Drums/Kick.wav">
+      <button id="path-load">LOAD PATH</button>
+    </div>
+    <p class="hint">A ZIP assigns its own pads from its manifest. The firmware also scans host media by itself; the page is only an extra.</p>
+    <p class="hint">Each deck has a MIDI note field. MPK Mini Play: bank A 36–43, bank B 44–51.</p>
+  </section>
+
+  <section class="panel">
+    <h2><b>03</b> Loop editor · crop silence</h2>
+    <p class="hint">LEARN NOTE then play a pad, key or MIDI note · SAVE keeps it · drag IN / OUT to crop · TRIM SILENCE finds quiet edges</p>
+    <div class="row">
+      <label>Deck</label><select id="wave-target"></select>
+      <button id="learn">LEARN NOTE</button>
+      <button id="wave-refresh">REFRESH WAVE</button>
+      <button id="auto-trim">TRIM SILENCE</button>
+      <button id="apply-crop" class="hot">APPLY CROP</button>
+    </div>
+    <div class="wave-wrap">
+      <canvas id="wave" width="1024" height="168"></canvas>
+      <div id="wave-msg" class="wave-msg">choose a deck with audio</div>
+    </div>
+    <div class="row crop-readout">
+      <span id="crop-in">IN 0 frames</span>
+      <span id="crop-out">OUT 0 frames</span>
+      <span id="crop-len">LENGTH 0 frames</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><b>04</b> DAW sync · tempo following</h2>
+    <p class="hint">OFF keeps finish-first handoff · BEAT / BAR queue on the host grid · DAW PLAY starts a deck</p>
+    <div class="row">
+      <label>Sync</label>
+      <select id="sync-mode">
+        <option value="0">OFF</option><option value="1">BEAT</option><option value="2">BAR</option>
+      </select>
+      <label>Loop rate</label>
+      <input id="loop-rate" type="number" min="0.25" max="4" step="0.05" value="1">
+      <span id="transport" class="pill">no host clock</span>
+    </div>
+    <p class="sync-readout">
+      <span id="sync-mode-readout">OFF</span>
+      <span id="sync-bpm-readout">PAD BPM 120</span>
+      <span id="sync-rate-readout">RATE 1.00x</span>
+    </p>
+    <p class="hint">Each pad's BPM is its recorded tempo: while the DAW plays, rate = loop rate × DAW BPM ÷ pad BPM.</p>
+  </section>
+
+  <section class="panel">
+    <h2><b>05</b> Sixteen strip mixer</h2>
+    <p class="hint">sixteen loop channels · level / pan</p>
+    <div class="strips" id="strips"></div>
+    <div class="masters">
+      <span class="hint" style="margin:0">MASTER</span>
+      <span class="hint" style="margin:0">L</span><div class="meter"><i id="meter-l"></i></div>
+      <span class="hint" style="margin:0">R</span><div class="meter"><i id="meter-r"></i></div>
+      <button id="clear-mix">RESET MIX</button>
+    </div>
+  </section>
+
+  <footer>
+    <span id="status">waiting for firmware…</span>
+    <div id="progress"><i></i></div>
+    <span id="loader">—</span>
+  </footer>
+</div>
+
+<script src="vibe-editor.js"></script>
+<script>
+(() => {
+  'use strict';
+  const N = 16;
+  const CHUNK = 1024;          // bridge messages are limited to 4096 bytes
+  const WAVE_BUCKETS = 128;    // four int8 values per bucket from the firmware
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+  const $ = (s) => document.querySelector(s);
+  const decks = [], strips = [];
+  const idx = {};
+  const wave = {
+    slot: -1, frames: 0, rate: 48000, key: '', drag: '', pendingCrop: null,
+    fwCropSig: '',                     // last crop markers reported by the firmware
+    localEdit: false,                  // unsaved drag/trim: keep it until APPLY CROP
+    data: new Int8Array(WAVE_BUCKETS * 4), inPct: 0, outPct: 1,
+  };
+  let ready = false, latest = null, tick = 0;
+
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  const u32 = (n) => [(n >>> 0) & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  const num = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const statusText = (s) => { $('#status').textContent = s; };
+  const progress = (p) => { $('#progress i').style.width = (clamp(p, 0, 1) * 100).toFixed(1) + '%'; };
+  const loaderText = (s) => { $('#loader').textContent = s || '—'; };
+  const waveMsg = (s) => { $('#wave-msg').textContent = s; };
+  const u32at = (b, o) =>
+    ((b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0);
+  const i8at = (v) => (v << 24) >> 24;
+  const loopKey = (i, l) => i + ':' + (l.name || '') + ':' + (l.frames || 0);
+
+  function requestWave(slot) {
+    if (!ready || slot < 0) return;
+    wave.slot = slot;
+    waveMsg('READING WAVEFORM · PAD ' + (slot + 1));
+    vibe.send([0x25, slot & 15]);
+  }
+
+  function applyWave(bytes) {
+    const slot = bytes[1] & 15;
+    if (slot !== num($('#wave-target').value, 0)) return;
+    wave.slot = slot;
+    wave.frames = u32at(bytes, 2);
+    wave.rate = u32at(bytes, 6) || 48000;
+    for (let i = 0; i < wave.data.length; i++) wave.data[i] = i8at(bytes[10 + i]);
+    const saved = wave.pendingCrop;
+    wave.pendingCrop = null;
+    const use = !wave.localEdit && saved && saved.slot === slot && saved.frames === wave.frames;
+    if (use) {
+      wave.inPct = saved.in;
+      wave.outPct = saved.out;
+    }
+    wave.localEdit = false;
+    wave.drag = '';
+    waveMsg('READY · DRAG THE IN / OUT MARKERS');
+    drawWave();
+  }
+
+  function drawMarker(g, w, h, pct, colour, label) {
+    const x = clamp(pct, 0, 1) * w;
+    g.fillStyle = colour + '22';
+    g.fillRect(x - 5, 0, 10, h);
+    g.strokeStyle = colour;
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
+    g.fillStyle = colour;
+    g.font = '700 12px ui-monospace, monospace';
+    g.textAlign = x > w - 70 ? 'right' : 'left';
+    g.fillText(label, x > w - 70 ? x - 7 : x + 7, 17);
+  }
+
+  function drawWave() {
+    const c = $('#wave'), g = c.getContext('2d');
+    const w = c.width, h = c.height, mid = h / 2, amp = mid - 10;
+    const inX = wave.inPct * w, outX = wave.outPct * w;
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,248,225,.72)';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(92,55,24,.16)';
+    g.lineWidth = 1;
+    for (let i = 0; i <= 8; i++) {
+      const x = i * w / 8;
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
+    }
+    g.strokeStyle = 'rgba(92,55,24,.28)';
+    g.beginPath(); g.moveTo(0, mid); g.lineTo(w, mid); g.stroke();
+
+    const paint = (ch, colour, dx) => {
+      g.strokeStyle = colour;
+      g.lineWidth = 1.6;
+      for (let b = 0; b < WAVE_BUCKETS; b++) {
+        const o = b * 4 + ch * 2;
+        const lo = wave.data[o], hi = wave.data[o + 1];
+        const x = (b + 0.5) * w / WAVE_BUCKETS + dx;
+        let y1 = mid - hi / 128 * amp;
+        let y2 = mid - lo / 128 * amp;
+        if (y2 - y1 < 1) { y1 -= 0.5; y2 += 0.5; }
+        g.beginPath(); g.moveTo(x, y1); g.lineTo(x, y2); g.stroke();
+      }
+    };
+    paint(0, '#b66034', -0.8);
+    paint(1, '#2f7270', 0.8);
+
+    g.fillStyle = 'rgba(244,200,106,.18)';
+    g.fillRect(inX, 0, Math.max(0, outX - inX), h);
+    drawMarker(g, w, h, wave.inPct, '#b66034', 'IN');
+    drawMarker(g, w, h, wave.outPct, '#6d3b6b', 'OUT');
+
+    const start = Math.round(wave.inPct * wave.frames);
+    const end = Math.round(wave.outPct * wave.frames);
+    $('#crop-in').textContent = 'IN ' + start + ' · ' + (start / wave.rate).toFixed(3) + ' s';
+    $('#crop-out').textContent = 'OUT ' + end + ' · ' + (end / wave.rate).toFixed(3) + ' s';
+    $('#crop-len').textContent = 'LENGTH ' + Math.max(0, end - start) + ' frames';
+  }
+
+  function waveFraction(e) {
+    const r = $('#wave').getBoundingClientRect();
+    return clamp((e.clientX - r.left) / r.width, 0, 1);
+  }
+
+  function moveMarker(e) {
+    const p = waveFraction(e);
+    const gap = wave.frames > 0 ? Math.max(256 / wave.frames, 0.004) : 0.004;
+    if (wave.drag === 'in') wave.inPct = clamp(Math.min(p, wave.outPct - gap), 0, 1);
+    else if (wave.drag === 'out') wave.outPct = clamp(Math.max(p, wave.inPct + gap), 0, 1);
+    else return;
+    wave.localEdit = true;
+    drawWave();
+  }
+
+  function autoTrim() {
+    if (!wave.frames) { waveMsg('NO WAVEFORM YET'); return; }
+    let first = -1, last = -1;
+    for (let b = 0; b < WAVE_BUCKETS; b++) {
+      const o = b * 4;
+      let peak = 0;
+      for (let k = 0; k < 4; k++) peak = Math.max(peak, Math.abs(wave.data[o + k]));
+      if (peak >= 3) { if (first < 0) first = b; last = b; }
+    }
+    if (first < 0) { waveMsg('DECK IS SILENT'); return; }
+    wave.inPct = Math.max(0, first - 1) / WAVE_BUCKETS;
+    wave.outPct = (Math.min(WAVE_BUCKETS - 1, last + 2) + 1) / WAVE_BUCKETS;
+    wave.localEdit = true;
+    drawWave();
+    waveMsg('TRIMMED SILENCE · REVIEW THEN APPLY');
+  }
+
+  function applyCrop() {
+    if (!wave.frames || wave.slot < 0) { waveMsg('NO WAVEFORM YET'); return; }
+    const start = Math.round(wave.inPct * wave.frames);
+    const end = Math.round(wave.outPct * wave.frames);
+    if (end - start < 256) { waveMsg('CROP IS TOO SHORT'); return; }
+    wave.localEdit = false; /* the new waveform adopts the firmware's full range */
+    vibe.send([0x26, wave.slot & 15, ...u32(start), ...u32(end)]);
+    statusText('CROPPING PAD ' + (wave.slot + 1));
+    wave.key = '';
+    waveMsg('CROPPING · NEW WAVEFORM FOLLOWS');
+  }
+
+  function paramIndex(id) {
+    if (!ready) return undefined;
+    if (idx[id] !== undefined) return idx[id];
+    let p = null;
+    if (typeof vibe.byId === 'function') p = vibe.byId(id);
+    if (!p) {
+      const list = vibe.params || [];
+      if (Array.isArray(list)) p = list.find((x) => x && x.id === id);
+      else for (const k of Object.keys(list)) if (list[k] && list[k].id === id) { p = list[k]; break; }
+    }
+    if (p && p.i !== undefined) idx[id] = Number(p.i);
+    else if (p && p.id !== undefined && Array.isArray(vibe.params)) idx[id] = Number(p.i !== undefined ? p.i : vibe.params.indexOf(p));
+    return idx[id];
+  }
+  function setParam(id, value) {
+    const i = paramIndex(id);
+    if (i !== undefined && Number.isFinite(i)) vibe.set(i, value);
+  }
+  function paramValue(values, id, fallback) {
+    const i = paramIndex(id);
+    if (i === undefined || !values) return fallback;
+    const v = Array.isArray(values) ? values[i] : values[i];
+    return v === undefined ? fallback : num(v, fallback);
+  }
+
+  function toggle(pad) {
+    if (!ready) return;
+    vibe.send([0x50, pad & 15, 1, 112]);
+  }
+
+  function buildUI() {
+    const target = $('#target'), waveTarget = $('#wave-target');
+    for (let i = 0; i < N; i++) {
+      for (const sel of [target, waveTarget]) {
+        const o = el('option', null, String(i + 1));
+        o.value = String(i);
+        sel.appendChild(o);
+      }
+    }
+    target.value = '0';
+    waveTarget.value = '0';
+    target.addEventListener('change', () => {
+      waveTarget.value = target.value;
+      wave.key = '';
+      wave.localEdit = false;
+      requestWave(num(target.value, 0));
+    });
+    waveTarget.addEventListener('change', () => {
+      target.value = waveTarget.value;
+      wave.key = '';
+      wave.localEdit = false;
+      requestWave(num(waveTarget.value, 0));
+    });
+
+    const deckBox = $('#decks');
+    for (let i = 0; i < N; i++) {
+      const card = el('div', 'deck');
+      const pad = el('button', 'pad');
+      const name = el('span', 'padname', 'FACTORY ' + (i + 1));
+      const key = el('kbd', null, 'P' + (i + 1));
+      pad.append(name, key);
+      pad.setAttribute('aria-label', 'Play pad ' + (i + 1));
+      const meta = el('div', 'meta', 'factory loop');
+      const noterow = el('div', 'noterow');
+      const note = el('input');
+      note.type = 'number'; note.min = '0'; note.max = '127';
+      note.value = String(i); note.title = 'MIDI note for pad ' + (i + 1);
+      note.setAttribute('aria-label', 'MIDI note for pad ' + (i + 1));
+      noterow.append(el('span', null, 'NOTE'), note);
+      const bpmrow = el('div', 'noterow');
+      const bpm = el('input');
+      bpm.type = 'number'; bpm.min = '20'; bpm.max = '400';
+      bpm.value = '120'; bpm.title = 'Recorded BPM for pad ' + (i + 1);
+      bpm.setAttribute('aria-label', 'Recorded BPM for pad ' + (i + 1));
+      bpmrow.append(el('span', null, 'BPM'), bpm);
+      const btns = el('div', 'btns');
+      const load = el('button', null, 'LOAD');
+      const clear = el('button', null, 'CLEAR');
+      const file = el('input');
+      file.type = 'file';
+      file.accept = '.wav,.mp3,.flac,.aif,.aiff,.rex,.rx2,.rex2,audio/*';
+      btns.append(load, clear, file);
+      card.append(pad, el('div', 'name', 'PAD ' + (i + 1)), meta, noterow, bpmrow, btns);
+      deckBox.appendChild(card);
+      decks.push({ card, pad, name, meta, note, bpm });
+
+      pad.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        toggle(i);
+      });
+      pad.addEventListener('keydown', (e) => {
+        if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+          e.preventDefault();
+          toggle(i);
+        }
+      });
+      load.addEventListener('click', () => file.click());
+      file.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) upload(i, f);
+        e.target.value = '';
+      });
+      clear.addEventListener('click', () => { vibe.send([0x22, i]); statusText('PAD ' + (i + 1) + ' CLEAR'); });
+      note.addEventListener('change', (e) => {
+        const n = clamp(Math.round(num(e.target.value, i)), 0, 127);
+        e.target.value = String(n);
+        setParam('pad_' + (i + 1) + '_note', n);
+        statusText('PAD ' + (i + 1) + ' → MIDI NOTE ' + n);
+      });
+      bpm.addEventListener('change', (e) => {
+        const b = clamp(Math.round(num(e.target.value, 120)), 20, 400);
+        e.target.value = String(b);
+        setParam('pad_' + (i + 1) + '_bpm', b);
+        statusText('PAD ' + (i + 1) + ' → ' + b + ' BPM');
+      });
+      card.addEventListener('dragover', (e) => e.preventDefault());
+      card.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) upload(i, f);
+      });
+    }
+
+    const stripBox = $('#strips');
+    for (let i = 0; i < N; i++) {
+      const card = el('div', 'strip');
+      const title = el('div', 'title', 'LOOP ' + (i + 1));
+      const lvl = el('input'); lvl.type = 'range'; lvl.min = '0'; lvl.max = '100'; lvl.value = '82';
+      const pan = el('input'); pan.type = 'range'; pan.min = '-100'; pan.max = '100'; pan.value = '0';
+      const levelLabel = el('label', null, 'LEVEL');
+      const panLabel = el('label', null, 'PAN');
+      const barWrap = el('div', 'lvlbar');
+      const bar = el('i');
+      barWrap.appendChild(bar);
+      card.append(title, levelLabel, lvl, panLabel, pan, barWrap);
+      stripBox.appendChild(card);
+      strips.push({ title, lvl, pan, bar });
+
+      const base = 'mix_' + (i + 1);
+      lvl.addEventListener('input', (e) => setParam(base + '_level', num(e.target.value, 82) / 100));
+      pan.addEventListener('input', (e) => setParam(base + '_pan', num(e.target.value, 0) / 100));
+    }
+
+    $('#pick-loop').addEventListener('click', () => $('#loop-file').click());
+    $('#pick-zip').addEventListener('click', () => $('#zip-file').click());
+    $('#loop-file').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) upload(num(target.value, 0), f);
+      e.target.value = '';
+    });
+    $('#zip-file').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) upload(num(target.value, 0), f);
+      e.target.value = '';
+    });
+    $('#path-load').addEventListener('click', () => {
+      if (!ready) return;
+      const raw = $('#media-path').value.trim();
+      if (!raw) { statusText('TYPE A HOST PATH FIRST'); return; }
+      const pad = num(target.value, 0);
+      const path = Array.from(enc.encode(raw.slice(0, 120)));
+      vibe.send([0x21, pad & 15, ...path]);
+      statusText('LOAD PATH → PAD ' + (pad + 1));
+    });
+    $('#panic').addEventListener('click', () => vibe.send([0x24]));
+    $('#save').addEventListener('click', () => vibe.send([0x40]));
+    $('#rescan').addEventListener('click', () => vibe.send([0x41]));
+    $('#sync-mode').addEventListener('change', (e) => {
+      const mode = clamp(Math.round(num(e.target.value, 0)), 0, 2);
+      e.target.value = String(mode);
+      setParam('sync_mode', mode);
+      statusText('DAW SYNC → ' + ['OFF', 'BEAT', 'BAR'][mode]);
+    });
+    $('#loop-rate').addEventListener('change', (e) => {
+      const r = clamp(num(e.target.value, 1), 0.25, 4);
+      e.target.value = String(r);
+      setParam('loop_rate', r);
+    });
+    $('#clear-mix').addEventListener('click', () => {
+      for (let i = 0; i < N; i++) {
+        setParam('mix_' + (i + 1) + '_level', 0.82);
+        setParam('mix_' + (i + 1) + '_pan', 0);
+      }
+    });
+    $('#mpk-map').addEventListener('click', () => {
+      for (let i = 0; i < N; i++) setParam('pad_' + (i + 1) + '_note', 36 + i);
+      statusText('MPK PADS 1-16 → MIDI 36-51');
+    });
+    $('#wave-refresh').addEventListener('click', () => {
+      wave.key = '';
+      requestWave(num(waveTarget.value, 0));
+    });
+    $('#auto-trim').addEventListener('click', autoTrim);
+    $('#apply-crop').addEventListener('click', applyCrop);
+    $('#learn').addEventListener('click', () => {
+      const button = $('#learn'), slot = num(waveTarget.value, 0);
+      if (button.classList.contains('on')) {
+        vibe.send([0x27, 255]);
+        button.classList.remove('on');
+        statusText('NOTE LEARN CANCELLED');
+      } else {
+        vibe.send([0x27, slot & 15]);
+        button.classList.add('on');
+        statusText('LEARN: PLAY A PAD ON YOUR CONTROLLER, THEN SAVE');
+      }
+    });
+    const canvas = $('#wave');
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!wave.frames) return;
+      e.preventDefault();
+      const p = waveFraction(e);
+      wave.drag = Math.abs(p - wave.inPct) <= Math.abs(p - wave.outPct) ? 'in' : 'out';
+      canvas.setPointerCapture(e.pointerId);
+      moveMarker(e);
+    });
+    canvas.addEventListener('pointermove', (e) => { if (wave.drag) moveMarker(e); });
+    canvas.addEventListener('pointerup', () => { wave.drag = ''; });
+    canvas.addEventListener('pointercancel', () => { wave.drag = ''; });
+  }
+
+  async function upload(pad, file) {
+    if (!ready) { statusText('FIRMWARE NOT READY'); return; }
+    const raw = new Uint8Array(await file.arrayBuffer());
+    if (raw.length < 64 || raw.length > 16 * 1024 * 1024) {
+      statusText('FILE MUST BE 64 B .. 16 MB'); return;
+    }
+    const name = Array.from(enc.encode(file.name || 'loop')).slice(0, 60);
+    while (name.length < 4) name.push(32);
+    statusText('UPLOAD ' + file.name);
+    progress(0);
+    vibe.send([0x10, pad & 15, name.length, ...u32(raw.length), ...name]);
+    for (let off = 0; off < raw.length; off += CHUNK) {
+      const n = Math.min(CHUNK, raw.length - off);
+      const msg = new Uint8Array(5 + n);
+      msg[0] = 0x11;
+      msg.set(u32(off), 1);
+      msg.set(raw.subarray(off, off + n), 5);
+      vibe.send(msg);
+      if ((off / CHUNK) % 8 === 0) {
+        progress(off / raw.length);
+        statusText('UPLOAD ' + Math.round(off / raw.length * 100) + '%');
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    }
+    vibe.send([0x12]);
+    progress(1);
+    statusText('DECODING ' + file.name);
+    wave.key = '';
+    wave.localEdit = false;
+    requestStatus();
+  }
+
+  function requestStatus() { if (ready) vibe.send([0x20]); }
+
+  function parseStatus(bytes) {
+    const text = dec.decode(bytes);
+    let from = 0, found = null;
+    for (;;) {
+      const start = text.indexOf('{"page":"', from);
+      if (start < 0) break;
+      let depth = 0, end = -1;
+      for (let i = start; i < text.length; i++) {
+        if (text[i] === '{') depth++;
+        else if (text[i] === '}' && --depth === 0) { end = i; break; }
+      }
+      if (end < 0) break;
+      try { found = JSON.parse(text.slice(start, end + 1)); } catch (e) { /* keep looking */ }
+      from = end + 1;
+    }
+    return found;
+  }
+
+  function applyStatus(s) {
+    if (!s) return;
+    latest = s;
+    $('#live').textContent = 'online · ' + (s.page || 'SOUND');
+    $('#live').classList.add('live');
+    loaderText(s.loader);
+    const loops = s.loops || [];
+    const selected = num(s.pad, 1) - 1;
+    const queued = num(s.queued, 0) - 1;
+    $('#learn').classList.toggle('on', num(s.learn, 0) === num($('#wave-target').value, 0) + 1);
+    const target = num($('#wave-target').value, 0);
+    for (let i = 0; i < N; i++) {
+      const l = loops[i] || {};
+      const nm = l.name || ('PAD ' + (i + 1));
+      const frames = num(l.frames, 0);
+      const rate = num(l.rate, 48000) || 48000;
+      decks[i].name.textContent = nm;
+      decks[i].meta.textContent = l.valid
+        ? frames + ' frames · ' + (frames / rate).toFixed(1) + ' s'
+        : 'empty';
+      if (document.activeElement !== decks[i].note)
+        decks[i].note.value = String(Math.round(num((s.notes || [])[i], i)));
+      if (document.activeElement !== decks[i].bpm)
+        decks[i].bpm.value = String(Math.round(num((s.bpms || [])[i], 120)));
+      decks[i].card.classList.toggle('playing', !!l.playing);
+      decks[i].card.classList.toggle('queued', i === queued);
+      decks[i].card.classList.toggle('selected', i === selected);
+      decks[i].pad.classList.toggle('held', !!l.playing);
+      decks[i].pad.classList.toggle('queued', i === queued);
+      strips[i].title.textContent = 'LOOP ' + (i + 1) + ' · ' + nm;
+      const lv = num((s.levels || [])[i], 0.82);
+      const pa = num((s.pans || [])[i], 0);
+      if (document.activeElement !== strips[i].lvl) strips[i].lvl.value = String(Math.round(lv * 100));
+      if (document.activeElement !== strips[i].pan) strips[i].pan.value = String(Math.round(pa * 100));
+      strips[i].bar.style.width = (clamp(lv, 0, 1) * 100).toFixed(1) + '%';
+      if (i === target && l.valid && frames > 0) {
+        const crop = s.crop || [];
+        const cs = clamp(num(crop[0], 0), 0, frames);
+        const ce = clamp(num(crop[1], frames), 0, frames);
+        const mark = { slot: i, frames, in: cs / frames, out: ce / frames };
+        const sig = i + ':' + frames + ':' + cs + ':' + ce;
+        /* Status is polled every 700 ms.  Only a real firmware change (a knob
+         * on the LOOP page, a pad change, or a completed crop) may move the
+         * markers; an unchanged status must not undo a local drag or trim. */
+        if (wave.fwCropSig !== sig) {
+          wave.fwCropSig = sig;
+          wave.localEdit = false; /* a real hardware/Editor crop wins over a local drag */
+          wave.pendingCrop = mark;
+          if (wave.slot === i && wave.frames === frames) {
+            wave.inPct = mark.in;
+            wave.outPct = mark.out;
+            drawWave();
+          }
+        }
+        if (loopKey(i, l) !== wave.key) {
+          wave.key = loopKey(i, l);
+          wave.pendingCrop = mark; /* a fresh scan starts at the firmware markers */
+          requestWave(i);
+        }
+      }
+    }
+    const meter = s.meter || [];
+    $('#meter-l').style.width = (clamp(num(meter[0], 0), 0, 1) * 100).toFixed(1) + '%';
+    $('#meter-r').style.width = (clamp(num(meter[1], 0), 0, 1) * 100).toFixed(1) + '%';
+
+    const mode = ['OFF', 'BEAT', 'BAR'].indexOf(String(s.sync || 'OFF'));
+    const syncMode = mode < 0 ? 0 : mode;
+    if (document.activeElement !== $('#sync-mode'))
+      $('#sync-mode').value = String(syncMode);
+    const tr = s.transport || {};
+    const dawLive = num(tr.has, 0) > 0 && num(tr.playing, 0) > 0 && num(tr.bpm, 0) > 0;
+    $('#transport').textContent = dawLive
+      ? 'DAW ' + num(tr.bpm, 0).toFixed(1) + ' BPM · BEAT ' + num(tr.beat, 0).toFixed(1)
+      : 'no host clock';
+    $('#transport').classList.toggle('live', dawLive);
+    $('#sync-mode-readout').textContent = String(s.sync || 'OFF');
+    $('#sync-bpm-readout').textContent =
+      'PAD ' + (selected + 1) + ' BPM ' + Math.round(num((s.bpms || [])[selected], 120));
+    $('#sync-rate-readout').textContent =
+      'RATE ' + num((s.rates || [])[selected], 1).toFixed(2) + 'x';
+    if (!s.loader) statusText('READY · ' + (s.page || 'SOUND'));
+  }
+
+  function applyValues(values) {
+    if (!values) return;
+    for (let i = 0; i < N; i++) {
+      const lv = paramValue(values, 'mix_' + (i + 1) + '_level', 0.82);
+      const pa = paramValue(values, 'mix_' + (i + 1) + '_pan', 0);
+      if (document.activeElement !== strips[i].lvl) strips[i].lvl.value = String(Math.round(lv * 100));
+      if (document.activeElement !== strips[i].pan) strips[i].pan.value = String(Math.round(pa * 100));
+      if (document.activeElement !== decks[i].note)
+        decks[i].note.value = String(Math.round(paramValue(values, 'pad_' + (i + 1) + '_note', i)));
+      if (document.activeElement !== decks[i].bpm)
+        decks[i].bpm.value = String(Math.round(paramValue(values, 'pad_' + (i + 1) + '_bpm', 120)));
+    }
+    if (document.activeElement !== $('#loop-rate'))
+      $('#loop-rate').value = String(paramValue(values, 'loop_rate', 1));
+    if (document.activeElement !== $('#sync-mode'))
+      $('#sync-mode').value = String(Math.round(paramValue(values, 'sync_mode', 0)));
+  }
+
+  function onData(bytes) {
+    let b = bytes;
+    if (b instanceof ArrayBuffer) b = new Uint8Array(b);
+    else if (!(b instanceof Uint8Array)) b = Uint8Array.from(b || []);
+    if (b.length === 10 + WAVE_BUCKETS * 4 && b[0] === 0x57) { applyWave(b); return; }
+    const s = parseStatus(b);
+    if (s) applyStatus(s);
+  }
+
+  async function boot() {
+    buildUI();
+    drawWave();
+    try { await vibe.ready; } catch (e) { statusText('EDITOR BRIDGE UNAVAILABLE'); return; }
+    ready = true;
+    vibe.onValues(applyValues);
+    vibe.onData(onData);
+    requestStatus();
+    tick = setInterval(requestStatus, 700);
+    statusText('SYNC');
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
